@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Portfolio - Entregas</title>
+    <!-- Reutilizando estilos e ícones do index.html -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'><path fill='none' stroke='%23d3fc00' stroke-width='25' stroke-linecap='round' stroke-linejoin='round' d='M296 160H180.6l42.6-129.8C227.2 15 215.7 0 200 0H56C44 0 33.8 8.9 32.2 20.8l-32 240C-1.7 275.2 9.5 288 24 288h118.7L96.6 482.5c-3.6 15.2 8 29.5 23.3 29.5 8.4 0 16.4-4.4 20.8-12l176-304c9.3-15.9-2.2-36-20.7-36z'/></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* --- Estilos para Layout e Consistência com a Página Inicial --- */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh; /* Garante que o rodapé fique no final da página */
+        }
+        main.container {
+            flex-grow: 1; /* Faz o conteúdo principal ocupar o espaço disponível */
+        }
+        .main-header {
+            background-color: #000000;
+            border-bottom: 2px solid #d3fc00;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .site-footer {
+            background-color: #000000;
+            border-top: 2px solid #d3fc00;
+            padding: 12px 20px;
+        }
+        /* --- Fim dos Estilos de Layout --- */
+
+        /* Estilos específicos da página (idealmente, mover para style.css) */
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid #4a4a4a; }
+        .page-header h1 { color: #d3fc00; font-size: 2rem; }
+        .posts-container { display: grid; gap: 1.5rem; }
+        .post-card { background-color: #1a1d21; border: 1px solid #4a4a4a; border-radius: 10px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.4); animation: fadeIn 0.5s ease-in-out; }
+        .post-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+        .post-title { color: #e0e0e0; font-size: 1.4rem; margin: 0; }
+        .post-meta { font-size: 0.8rem; color: #888; text-align: right; flex-shrink: 0; padding-left: 1rem; }
+        .post-author { font-weight: bold; color: #d3fc00; }
+        .post-content { color: #ccc; line-height: 1.6; white-space: pre-wrap; }
+        .post-image { width: 100%; border-radius: 8px; margin-bottom: 1rem; }
+        .post-actions { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #2c2c2c; text-align: right; }
+        .delete-post-btn { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1rem; transition: color 0.2s ease, transform 0.2s ease; }
+        .delete-post-btn:hover { color: #ff4757; transform: scale(1.1); }
+        .image-preview-container { position: relative; width: 100%; max-width: 200px; margin-top: 0.5rem; display: none; }
+        .image-preview { width: 100%; height: auto; border-radius: 5px; border: 1px solid #4a4a4a; }
+        .remove-image-btn { position: absolute; top: -5px; right: -5px; background-color: #ff4757; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <!-- Header e Menu (reutilizados) -->
+    <header class="main-header">
+        <button id="menu-toggle" class="menu-toggle" aria-label="Abrir menu">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+        <div class="header-logo">
+            <a href="index.html" aria-label="Página Inicial"><img src="imagens/logo.png" alt="Logo Easy Portfolio"></a>
+        </div>
+    </header>
+    <nav id="main-menu" class="main-menu">
+        <ul>
+            <li class="user-info-menu">
+                <button type="button" id="edit-profile-btn" class="user-info-button">
+                    <img id="user-profile-picture" src="imagens/avatar-placeholder.png" alt="Foto do perfil" class="profile-picture">
+                    <div class="user-details">
+                        <span id="user-display-name">Carregando...</span>
+                        <small id="user-display-role"></small>
+                    </div>
+                </button>
+            </li>
+            <li><a href="index.html">Home <i class="fas fa-home" aria-hidden="true"></i></a></li>
+            <li id="dashboard-link" class="hidden"><a href="dashboard.html">Painel de Controle <i class="fas fa-tachometer-alt" aria-hidden="true"></i></a></li>
+            <li id="manage-users-link" class="hidden"><a href="gerenciar-usuarios.html">Gerenciar Usuários <i class="fas fa-users-cog" aria-hidden="true"></i></a></li>
+            <li class="menu-item-separator"><a href="#">Suporte <i class="fas fa-headset" aria-hidden="true"></i></a></li>
+            <li><a href="#">Configuração <i class="fas fa-cog" aria-hidden="true"></i></a></li>
+            <li class="menu-item-separator">
+                <button type="button" id="logout-btn">Sair <i class="fas fa-sign-out-alt" aria-hidden="true"></i></button>
+            </li>
+        </ul>
+    </nav>
+    <div id="page-overlay" class="page-overlay"></div>
+
+    <!-- Conteúdo Principal -->
+    <main class="container">
+        <section class="content-area" style="width: 100%; max-width: 900px;">
+            <div class="page-header">
+                <h1>Entregas</h1>
+                <button id="add-post-btn" class="primary-button" style="display: none;">Novo Post <i class="fas fa-plus"></i></button>
+            </div>
+            <div id="posts-container" class="posts-container">
+                <p>Carregando posts...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal para Novo Post -->
+    <div id="add-post-modal" class="modal" role="dialog" aria-labelledby="add-post-title" aria-modal="true">
+        <div class="modal-content">
+            <button type="button" class="close-btn" aria-label="Fechar modal">&times;</button>
+            <h3 id="add-post-title">Adicionar Novo Post de Entregas</h3>
+            <form id="add-post-form">
+                <label for="post-title">Título (Cabeçalho):</label>
+                <input type="text" id="post-title" required>
+
+                <label for="post-content">Conteúdo:</label>
+                <textarea id="post-content" rows="5" required></textarea>
+
+                <label for="post-image-upload">Anexar Imagem (Opcional):</label>
+                <input type="file" id="post-image-upload" accept="image/png, image/jpeg">
+                <div class="image-preview-container">
+                    <img id="post-image-preview" src="" alt="Pré-visualização da imagem" class="image-preview">
+                    <button type="button" id="remove-image-btn" class="remove-image-btn" title="Remover imagem">&times;</button>
+                </div>
+
+                <div id="post-message" class="form-message"></div>
+                <button type="submit" class="primary-button">Publicar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer (reutilizado) -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <img src="imagens/logo (2).png" alt="Logo secundário Easy Portfolio" class="site-logo-bottom">
+            <p>&copy; 2024 Easy Portfolio. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- SDKs e Config do Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-auth-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-storage-compat.js" defer></script>
+    <script src="firebase-config.js" defer></script>
+    
+    <!-- Scripts Principais -->
+    <script src="auth.js" defer></script>
+    <script src="script.js" defer></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        firebase.auth().onAuthStateChanged(async (user) => {
+            const addPostBtn = document.getElementById('add-post-btn');
+            const postsContainer = document.getElementById('posts-container');
+ 
+            if (user) {
+                const db = firebase.firestore();
+                const auth = firebase.auth();
+ 
+                initializePostList(db, auth);
+ 
+                try {
+                    const userDoc = await db.collection('users').doc(user.uid).get();
+                    if (userDoc.exists && userDoc.data().cargo === 'admin') {
+                        initializePostCreation(db, auth);
+                    } else {
+                        if (addPostBtn) addPostBtn.style.display = 'none';
+                    }
+                } catch (error) {
+                    console.error("Erro ao verificar permissões de admin:", error);
+                    if (addPostBtn) addPostBtn.style.display = 'none';
+                }
+            } else {
+                if (addPostBtn) addPostBtn.style.display = 'none';
+                if (postsContainer) postsContainer.innerHTML = '<p>Por favor, faça login para ver e criar posts.</p>';
+            }
+        });
+ 
+        function initializePostCreation(db, auth) {
+            const addPostModal = document.getElementById('add-post-modal');
+            const addPostBtn = document.getElementById('add-post-btn');
+            const closeBtn = addPostModal.querySelector('.close-btn');
+            const addPostForm = document.getElementById('add-post-form');
+            const imageUploadInput = document.getElementById('post-image-upload');
+            const imagePreviewContainer = document.querySelector('.image-preview-container');
+            const imagePreview = document.getElementById('post-image-preview');
+            const removeImageBtn = document.getElementById('remove-image-btn');
+            let selectedImageFile = null;
+ 
+            addPostBtn.style.display = 'inline-flex';
+ 
+            addPostBtn.addEventListener('click', () => addPostModal.style.display = 'flex');
+            closeBtn.addEventListener('click', () => addPostModal.style.display = 'none');
+            window.addEventListener('click', (event) => {
+                if (event.target === addPostModal) addPostModal.style.display = 'none';
+            });
+ 
+            imageUploadInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    selectedImageFile = file;
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        imagePreview.src = event.target.result;
+                        imagePreviewContainer.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+ 
+            removeImageBtn.addEventListener('click', () => {
+                selectedImageFile = null;
+                imageUploadInput.value = '';
+                imagePreview.src = '';
+                imagePreviewContainer.style.display = 'none';
+            });
+ 
+            addPostForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const user = auth.currentUser;
+                const title = addPostForm['post-title'].value;
+                const content = addPostForm['post-content'].value;
+                const submitButton = addPostForm.querySelector('button[type="submit"]');
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Publicando...';
+ 
+                try {
+                    let imageUrl = null;
+                    if (selectedImageFile) {
+                        const filePath = `post_images/entregas/${user.uid}_${Date.now()}_${selectedImageFile.name}`;
+                        const storageRef = firebase.storage().ref(filePath);
+                        const uploadTask = await storageRef.put(selectedImageFile);
+                        imageUrl = await uploadTask.ref.getDownloadURL();
+                    }
+ 
+                    const postData = {
+                        title: title, content: content,
+                        authorId: user.uid, authorName: user.displayName || 'Usuário Anônimo',
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        ...(imageUrl && { imageUrl: imageUrl })
+                    };
+ 
+                    await db.collection('entregas_posts').add(postData);
+ 
+                    addPostForm.reset();
+                    removeImageBtn.click();
+                    addPostModal.style.display = 'none';
+                } catch (error) {
+                    console.error("Erro ao adicionar post: ", error);
+                    alert("Ocorreu um erro ao publicar. Tente novamente.");
+                } finally {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Publicar';
+                }
+            });
+        }
+ 
+        function initializePostList(db, auth) {
+            const postsContainer = document.getElementById('posts-container');
+ 
+            postsContainer.addEventListener('click', async (e) => {
+                const deleteButton = e.target.closest('.delete-post-btn');
+                if (!deleteButton) return;
+ 
+                const postId = deleteButton.dataset.id;
+                if (confirm('Tem certeza de que deseja excluir este post?')) {
+                    try {
+                        await db.collection('entregas_posts').doc(postId).delete();
+                    } catch (error) {
+                        console.error("Erro ao excluir o post: ", error);
+                        alert("Não foi possível excluir o post.");
+                    }
+                }
+            });
+ 
+            db.collection('entregas_posts').orderBy('createdAt', 'desc')
+              .onSnapshot(async (snapshot) => {
+                  const currentUser = auth.currentUser;
+                  let userIsAdmin = false;
+                  if(currentUser) {
+                      const userDoc = await db.collection('users').doc(currentUser.uid).get();
+                      if(userDoc.exists && userDoc.data().cargo === 'admin') {
+                          userIsAdmin = true;
+                      }
+                  }
+
+                  if (snapshot.empty) {
+                      postsContainer.innerHTML = '<p>Ainda não há posts nesta seção.</p>';
+                      return;
+                  }
+                  let postsHtml = '';
+                  snapshot.forEach(doc => {
+                      const post = doc.data();
+                      const postDate = post.createdAt ? post.createdAt.toDate().toLocaleString('pt-BR') : 'Carregando...';
+                      const isAuthor = currentUser && currentUser.uid === post.authorId;
+                      
+                      const canDelete = isAuthor || userIsAdmin;
+                      const deleteButtonHtml = canDelete ? `<div class="post-actions"><button class="delete-post-btn" data-id="${doc.id}" title="Excluir post"><i class="fas fa-trash-alt"></i> Excluir</button></div>` : '';
+                      const imageHtml = post.imageUrl ? `<img src="${post.imageUrl}" alt="Imagem do post" class="post-image">` : '';
+ 
+                      postsHtml += `
+                        <article class="post-card" data-id="${doc.id}">
+                            <div class="post-header">
+                                <h3 class="post-title">${post.title}</h3>
+                                <div class="post-meta">
+                                    <span class="post-author">por ${post.authorName}</span><br>
+                                    <time datetime="${post.createdAt?.toDate().toISOString()}">${postDate}</time>
+                                </div>
+                            </div>
+                            ${imageHtml}
+                            <p class="post-content">${post.content}</p>
+                            ${deleteButtonHtml}
+                        </article>`;
+                  });
+                  postsContainer.innerHTML = postsHtml;
+              }, error => {
+                  console.error("Erro ao buscar posts: ", error);
+                  postsContainer.innerHTML = '<p>Ocorreu um erro ao carregar os posts.</p>';
+              });
+        }
+    });
+    </script>
+
+</body>
+</html>
